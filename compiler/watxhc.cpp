@@ -11,6 +11,11 @@
 #include <stdexcept>
 #include <string>
 #include <vector>
+#ifdef _WIN32
+#include <windows.h>
+#else
+#include <unistd.h>
+#endif
 
 namespace fs = std::filesystem;
 using Bytes = std::vector<unsigned char>;
@@ -144,22 +149,24 @@ static std::string compile_source(const std::string& source) {
     if (!std::regex_match(source, match, program))
         throw std::runtime_error("expected program block: w232349wd98s { ... }");
     const std::string body = match[1].str();
-    const std::regex statement(R"(\s*(wiei2:dol:we20\s*\(\s*(?:"((?:\\.|[^"\\])*)"|(-?[0-9]+))\s*\)\s*;|r3turn\s*:\s*(-?[0-9]+)\s*;)\s*)");
+    const std::regex statement(R"(\s*(?:wiei2:dol:we20\s*\(\s*(?:"((?:\\.|[^"\\])*)"|(-?[0-9]+))\s*\)\s*;|r3turn\s*:\s*(-?[0-9]+)\s*;)\s*)");
     std::string jau = "func main() {\n";
     size_t pos = 0;
     bool returned = false;
     while (pos < body.size()) {
+        while (pos < body.size() && std::isspace(static_cast<unsigned char>(body[pos]))) ++pos;
+        if (pos == body.size()) break;
         std::smatch st;
         auto begin = body.cbegin() + static_cast<std::ptrdiff_t>(pos);
         if (!std::regex_search(begin, body.cend(), st, statement, std::regex_constants::match_continuous))
             throw std::runtime_error("invalid statement near: " + body.substr(pos, std::min<size_t>(32, body.size() - pos)));
-        if (st[1].matched) {
+        if (st[3].matched) {
             if (returned) throw std::runtime_error("no statements are allowed after return");
-            if (st[2].matched) jau += "    print(" + jau_string(unescape(st[2].str())) + ");\n";
-            else jau += "    print(" + st[3].str() + ");\n";
+            if (st[1].matched) jau += "    print(" + jau_string(unescape(st[1].str())) + ");\n";
+            else jau += "    print(" + st[2].str() + ");\n";
         } else {
             if (returned) throw std::runtime_error("duplicate return statement");
-            jau += "    return " + st[4].str() + ";\n";
+            jau += "    return " + st[3].str() + ";\n";
             returned = true;
         }
         pos += static_cast<size_t>(st.length());
