@@ -164,7 +164,7 @@ static std::string compile_source(const std::string& source) {
         auto begin = body.cbegin() + static_cast<std::ptrdiff_t>(pos);
         if (!std::regex_search(begin, body.cend(), st, statement, std::regex_constants::match_continuous))
             throw std::runtime_error("invalid statement near: " + body.substr(pos, std::min<size_t>(32, body.size() - pos)));
-        if (st[3].matched) {
+        if (!st[3].matched) {
             if (returned) throw std::runtime_error("no statements are allowed after return");
             if (st[1].matched) jau += "    print(" + jau_string(unescape(st[1].str())) + ");\n";
             else jau += "    print(" + st[2].str() + ");\n";
