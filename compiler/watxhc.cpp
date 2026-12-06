@@ -153,7 +153,7 @@ static std::string compile_source(const std::string& source) {
     if (!std::regex_match(source, match, program))
         throw std::runtime_error("expected program block: w232349wd98s { ... }");
     const std::string body = match[1].str();
-    const std::regex statement(R"(\s*(?:wiei2:dol:we20\s*\(\s*(?:"((?:\\.|[^"\\])*)"|(-?[0-9]+))\s*\)\s*;|r3turn\s*:\s*(-?[0-9]+)\s*;)\s*)");
+    const std::regex statement(R"REGEX(\s*(?:wiei2:dol:we20\s*\(\s*(?:"((?:\\.|[^"\\])*)"|(-?[0-9]+))\s*\)\s*;|r3turn\s*:\s*(-?[0-9]+)\s*;)\s*)REGEX");
     std::string jau = "func main() {\n";
     size_t pos = 0;
     bool returned = false;
