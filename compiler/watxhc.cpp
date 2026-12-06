@@ -1,11 +1,13 @@
 #include <openssl/evp.h>
 #include <openssl/rand.h>
+#include <algorithm>
 #include <array>
 #include <cctype>
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
 #include <iostream>
+#include <iterator>
 #include <regex>
 #include <sstream>
 #include <stdexcept>
