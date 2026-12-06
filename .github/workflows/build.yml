@@ -50,12 +50,19 @@ jobs:
           .\build\Release\watxhc.exe compile .\examples\hello.watxh -o .\hello.exe --target windows-x86_64 --jauc .\deps\jau\build\Release\jauc.exe
           $out = & .\hello.exe
           if ($LASTEXITCODE -ne 0 -or ($out -join [Environment]::NewLine) -notmatch "Hello from WAT!XH") { throw "WAT!XH native Windows smoke test failed: $out" }
+          "ci-pass" | .\build\Release\watxhc.exe seal .\examples\hello.watxh .\hello.wxe
+          "ci-pass" | .\build\Release\watxhc.exe compile .\hello.wxe -o .\hello-sealed.exe --target windows-x86_64 --jauc .\deps\jau\build\Release\jauc.exe
+          $sealedOut = & .\hello-sealed.exe
+          if ($LASTEXITCODE -ne 0 -or ($sealedOut -join [Environment]::NewLine) -notmatch "Hello from WAT!XH") { throw "WAT!XH encrypted-source smoke test failed: $sealedOut" }
       - name: Validate WAT!XH grammar (Linux)
         if: runner.os == 'Linux'
         run: |
           ./build/watxhc check ./examples/hello.watxh
           ./build/watxhc compile ./examples/hello.watxh -o ./hello --target linux-x86_64 --jauc ./deps/jau/build/jauc
           test "$(./hello)" = "$(printf 'Hello from WAT!XH\n2026')"
+          printf 'ci-pass\n' | ./build/watxhc seal ./examples/hello.watxh ./hello.wxe
+          printf 'ci-pass\n' | ./build/watxhc compile ./hello.wxe -o ./hello-sealed --target linux-x86_64 --jauc ./deps/jau/build/jauc
+          test "$(./hello-sealed)" = "$(printf 'Hello from WAT!XH\n2026')"
       - name: Upload executable and compiler
         uses: actions/upload-artifact@v4
         with:
@@ -67,4 +74,6 @@ jobs:
             build/Release/watxhc.exe
             hello
             hello.exe
+            hello-sealed
+            hello-sealed.exe
           if-no-files-found: ignore
